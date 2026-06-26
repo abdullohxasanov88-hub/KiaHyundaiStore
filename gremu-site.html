@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GREMU — Avtozapchasti Hyundai · Kia</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0E13;
+    --bg-raised:#12161D;
+    --bg-card:#161B23;
+    --line:#232A35;
+    --red:#E2231A;
+    --red-dim:#7A1410;
+    --gold:#F2A93B;
+    --text:#F4F6F8;
+    --text-dim:#94A0AD;
+    --text-faint:#5C6675;
+    --green:#3BB273;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Manrope',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .num{font-family:'Space Grotesk',monospace;font-feature-settings:"tnum";}
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+  input,select,textarea{font-family:inherit;}
+  ::selection{background:var(--red);color:white;}
+
+  /* focus visibility */
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible{
+    outline:2px solid var(--gold);
+    outline-offset:2px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+
+  .container{max-width:1280px;margin:0 auto;padding:0 24px;}
+
+  /* ===== TOP BAR ===== */
+  .topbar{
+    background:#070A0D;
+    border-bottom:1px solid var(--line);
+    font-size:13px;
+    color:var(--text-faint);
+  }
+  .topbar .container{display:flex;justify-content:space-between;align-items:center;height:38px;}
+  .topbar-left{display:flex;gap:20px;}
+  .topbar-right{display:flex;gap:16px;align-items:center;}
+  .topbar a:hover{color:var(--text-dim);}
+
+  /* ===== HEADER ===== */
+  header.main{
+    background:var(--bg);
+    border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:50;
+  }
+  .header-row{display:flex;align-items:center;gap:32px;height:84px;}
+  .logo{display:flex;flex-direction:column;line-height:1;flex-shrink:0;}
+  .logo .word{
+    font-family:'Space Grotesk',monospace;
+    font-weight:700;font-size:30px;letter-spacing:-0.5px;
+    color:var(--text);
+  }
+  .logo .word span{color:var(--red);}
+  .logo .sub{font-size:10px;letter-spacing:1.5px;color:var(--text-faint);margin-top:2px;}
+
+  .searchbar{
+    flex:1;display:flex;height:46px;border-radius:10px;overflow:hidden;
+    border:1px solid var(--line);background:var(--bg-raised);
+  }
+  .searchbar input{
+    flex:1;border:none;background:transparent;color:var(--text);
+    padding:0 16px;font-size:14px;
+  }
+  .searchbar input::placeholder{color:var(--text-faint);}
+  .searchbar button{
+    background:var(--red);color:white;padding:0 20px;
+    font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px;
+    transition:background 0.15s;
+  }
+  .searchbar button:hover{background:#C71D15;}
+
+  .header-actions{display:flex;align-items:center;gap:22px;flex-shrink:0;}
+  .header-actions .item{display:flex;align-items:center;gap:8px;font-size:13px;}
+  .header-actions .icon{font-size:20px;}
+  .header-actions .label-stack{display:flex;flex-direction:column;line-height:1.3;}
+  .header-actions .label-stack .top{color:var(--text-dim);font-size:12px;}
+  .header-actions .label-stack .bottom{font-weight:700;font-size:13px;}
+  .cart-btn{position:relative;display:flex;align-items:center;gap:10px;}
+  .cart-count{
+    position:absolute;top:-8px;right:-10px;background:var(--red);
+    color:white;font-size:11px;font-weight:700;border-radius:50%;
+    width:18px;height:18px;display:flex;align-items:center;justify-content:center;
+  }
+
+  /* ===== NAV ===== */
+  nav.subnav{background:#101319;border-bottom:1px solid var(--line);}
+  nav.subnav .container{display:flex;align-items:center;gap:4px;height:52px;}
+  nav.subnav a, nav.subnav button.navlink{
+    padding:8px 16px;border-radius:8px;font-size:14px;font-weight:600;
+    color:var(--text-dim);transition:all 0.15s;display:flex;align-items:center;gap:6px;
+  }
+  nav.subnav a:hover, nav.subnav button.navlink:hover{background:var(--bg-card);color:var(--text);}
+  nav.subnav a.active{background:var(--red);color:white;}
+  .admin-pill{
+    margin-left:auto;background:var(--bg-card);border:1px solid var(--line);
+    color:var(--gold) !important;font-size:13px;
+  }
+  .admin-pill:hover{border-color:var(--gold);}
+
+  /* ===== HERO ===== */
+  .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);}
+  .hero-bg{
+    position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse 800px 500px at 80% 20%, rgba(226,35,26,0.18), transparent 60%),
+      linear-gradient(180deg, #0B0E13 0%, #0A0C10 100%);
+  }
+  .hero-grid-lines{
+    position:absolute;inset:0;opacity:0.4;
+    background-image:
+      linear-gradient(90deg, transparent 0, transparent 24%, rgba(255,255,255,0.02) 24%, rgba(255,255,255,0.02) 25%, transparent 25%);
+    background-size:100px 100%;
+  }
+  .hero-inner{position:relative;padding:64px 0 56px;display:grid;grid-template-columns:1fr;gap:24px;}
+  .hero-eyebrow{
+    display:inline-flex;align-items:center;gap:8px;color:var(--gold);
+    font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+    margin-bottom:18px;
+  }
+  .hero-eyebrow::before{content:'';width:8px;height:8px;background:var(--gold);border-radius:50%;display:inline-block;}
+  .hero h1{
+    font-family:'Space Grotesk',monospace;
+    font-size:clamp(32px,5vw,52px);font-weight:700;line-height:1.05;
+    margin:0 0 16px;letter-spacing:-1px;max-width:620px;
+  }
+  .hero h1 .accent{color:var(--red);}
+  .hero p.lead{font-size:17px;color:var(--text-dim);max-width:520px;line-height:1.6;margin:0 0 28px;}
+  .hero-stats{display:flex;gap:36px;flex-wrap:wrap;}
+  .hero-stat{display:flex;flex-direction:column;}
+  .hero-stat .n{font-family:'Space Grotesk',monospace;font-size:26px;font-weight:700;color:var(--text);}
+  .hero-stat .l{font-size:12px;color:var(--text-faint);margin-top:2px;}
+
+  /* ===== VIN SEARCH ===== */
+  .vinbox{
+    background:var(--bg-raised);border:1px solid var(--line);border-radius:var(--radius);
+    padding:28px;margin-top:8px;
+  }
+  .vinbox h3{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px;}
+  .vinbox .help{font-size:13px;color:var(--text-faint);margin:0 0 18px;}
+  .vin-row{display:flex;gap:10px;}
+  .vin-row input{
+    flex:1;height:48px;border-radius:9px;border:1px solid var(--line);
+    background:var(--bg-card);color:var(--text);padding:0 16px;font-size:14px;
+    font-family:'Space Grotesk',monospace;letter-spacing:1px;
+  }
+  .vin-row button{
+    height:48px;padding:0 26px;background:var(--red);color:white;border-radius:9px;
+    font-weight:700;font-size:14px;transition:background 0.15s;
+  }
+  .vin-row button:hover{background:#C71D15;}
+
+  /* ===== SECTION HEADERS ===== */
+  .section{padding:52px 0;}
+  .section-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:28px;}
+  .section-head h2{
+    font-family:'Space Grotesk',monospace;font-size:24px;font-weight:700;
+    margin:0;display:flex;align-items:center;gap:12px;
+  }
+  .section-head h2::before{content:'';width:4px;height:22px;background:var(--red);border-radius:2px;display:inline-block;}
+  .section-head .see-all{font-size:13px;color:var(--text-dim);font-weight:600;}
+  .section-head .see-all:hover{color:var(--text);}
+
+  /* ===== CATEGORY GRID ===== */
+  .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .cat-card{
+    background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;cursor:pointer;transition:border-color 0.15s, transform 0.15s;
+  }
+  .cat-card:hover{border-color:var(--red);transform:translateY(-2px);}
+  .cat-card .ic{
+    width:48px;height:48px;border-radius:10px;background:var(--bg-raised);
+    display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px;
+  }
+  .cat-card .name{font-weight:700;font-size:14px;margin-bottom:4px;}
+  .cat-card .count{font-size:12px;color:var(--text-faint);}
+
+  /* ===== PRODUCT GRID ===== */
+  .filter-row{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;}
+  .chip{
+    padding:8px 16px;border-radius:20px;border:1px solid var(--line);
+    background:var(--bg-card);font-size:13px;font-weight:600;color:var(--text-dim);
+    transition:all 0.15s;
+  }
+  .chip:hover{border-color:var(--text-dim);color:var(--text);}
+  .chip.active{background:var(--red);border-color:var(--red);color:white;}
+
+  .product-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  .pcard{
+    background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;transition:border-color 0.15s,transform 0.15s;
+    position:relative;
+  }
+  .pcard:hover{border-color:#3A4452;transform:translateY(-3px);}
+  .pcard .imgwrap{
+    aspect-ratio:1/0.85;background:var(--bg-raised);position:relative;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+  }
+  .pcard .imgwrap img{width:100%;height:100%;object-fit:cover;}
+  .pcard .imgwrap .ph{font-size:40px;opacity:0.25;}
+  .badge{
+    position:absolute;top:10px;left:10px;font-size:11px;font-weight:800;
+    padding:4px 9px;border-radius:6px;letter-spacing:0.3px;
+  }
+  .badge.original{background:rgba(59,178,115,0.16);color:var(--green);border:1px solid rgba(59,178,115,0.35);}
+  .badge.kopiya{background:rgba(242,169,59,0.16);color:var(--gold);border:1px solid rgba(242,169,59,0.35);}
+  .pcard .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1;}
+  .pcard .brand{font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.5px;font-weight:700;}
+  .pcard .title{font-size:14px;font-weight:600;line-height:1.35;flex:1;}
+  .pcard .meta{font-size:12px;color:var(--text-faint);}
+  .pcard .bottom-row{display:flex;align-items:center;justify-content:space-between;margin-top:6px;}
+  .pcard .price{font-family:'Space Grotesk',monospace;font-size:17px;font-weight:700;color:var(--text);}
+  .pcard .price .cur{font-size:12px;color:var(--text-faint);font-weight:500;margin-left:3px;}
+  .addbtn{
+    width:38px;height:38px;border-radius:9px;background:var(--red);color:white;
+    display:flex;align-items:center;justify-content:center;font-size:18px;
+    transition:background 0.15s, transform 0.1s;flex-shrink:0;
+  }
+  .addbtn:hover{background:#C71D15;}
+  .addbtn:active{transform:scale(0.92);}
+  .addbtn.added{background:var(--green);}
+
+  .empty-state{
+    text-align:center;padding:60px 20px;color:var(--text-faint);
+    border:1px dashed var(--line);border-radius:var(--radius);
+  }
+  .empty-state .e-icon{font-size:36px;margin-bottom:12px;opacity:0.5;}
+  .empty-state .e-title{font-size:16px;font-weight:700;color:var(--text-dim);margin-bottom:6px;}
+
+  /* ===== TRUST STRIP ===== */
+  .trust-strip{background:var(--bg-raised);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;}
+  .trust-item{
+    display:flex;align-items:center;gap:14px;padding:26px 20px;
+    border-right:1px solid var(--line);
+  }
+  .trust-item:last-child{border-right:none;}
+  .trust-item .ic{font-size:26px;}
+  .trust-item .t{font-weight:700;font-size:13px;margin-bottom:3px;}
+  .trust-item .d{font-size:12px;color:var(--text-faint);}
+
+  /* ===== FOOTER ===== */
+  footer{background:#070A0D;border-top:1px solid var(--line);padding:48px 0 24px;}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:32px;margin-bottom:36px;}
+  .foot-col h4{font-size:13px;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.8px;margin:0 0 16px;}
+  .foot-col p{font-size:13px;color:var(--text-dim);line-height:1.6;}
+  .foot-col a{display:block;font-size:13px;color:var(--text-dim);padding:6px 0;}
+  .foot-col a:hover{color:var(--text);}
+  .foot-bottom{
+    border-top:1px solid var(--line);padding-top:20px;display:flex;
+    justify-content:space-between;font-size:12px;color:var(--text-faint);
+  }
+
+  /* ===== CART DRAWER ===== */
+  .overlay{
+    position:fixed;inset:0;background:rgba(5,7,10,0.7);z-index:200;
+    display:flex;justify-content:flex-end;
+    animation:fadeIn 0.18s ease;
+  }
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  .drawer{
+    width:420px;max-width:92vw;height:100%;background:var(--bg-raised);
+    display:flex;flex-direction:column;
+    animation:slideIn 0.22s cubic-bezier(0.16,1,0.3,1);
+    border-left:1px solid var(--line);
+  }
+  @keyframes slideIn{from{transform:translateX(100%);}to{transform:translateX(0);}}
+  .drawer-head{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:20px 22px;border-bottom:1px solid var(--line);
+  }
+  .drawer-head h3{font-size:18px;margin:0;font-family:'Space Grotesk',monospace;}
+  .close-x{font-size:22px;color:var(--text-faint);width:32px;height:32px;border-radius:8px;}
+  .close-x:hover{background:var(--bg-card);color:var(--text);}
+  .drawer-body{flex:1;overflow-y:auto;padding:18px 22px;}
+  .cart-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);}
+  .cart-item .thumb{
+    width:64px;height:64px;border-radius:8px;background:var(--bg-card);
+    flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;
+  }
+  .cart-item .thumb img{width:100%;height:100%;object-fit:cover;}
+  .cart-item .info{flex:1;display:flex;flex-direction:column;gap:4px;}
+  .cart-item .info .nm{font-size:13.5px;font-weight:600;line-height:1.3;}
+  .cart-item .info .px{font-family:'Space Grotesk',monospace;font-weight:700;font-size:14px;color:var(--gold);}
+  .qty-row{display:flex;align-items:center;gap:10px;}
+  .qty-btn{
+    width:24px;height:24px;border-radius:6px;background:var(--bg-card);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:14px;
+  }
+  .qty-btn:hover{border-color:var(--text-dim);}
+  .qty-val{font-size:13px;font-weight:700;min-width:18px;text-align:center;}
+  .rm-btn{font-size:12px;color:var(--text-faint);text-decoration:underline;}
+  .rm-btn:hover{color:var(--red);}
+  .drawer-foot{padding:20px 22px;border-top:1px solid var(--line);}
+  .drawer-foot .total-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;}
+  .drawer-foot .total-row .l{font-size:14px;color:var(--text-dim);}
+  .drawer-foot .total-row .v{font-family:'Space Grotesk',monospace;font-size:24px;font-weight:700;}
+  .checkout-btn{
+    width:100%;height:52px;background:var(--red);color:white;border-radius:10px;
+    font-weight:700;font-size:15px;transition:background 0.15s, transform 0.1s;
+  }
+  .checkout-btn:hover{background:#C71D15;}
+  .checkout-btn:active{transform:scale(0.98);}
+  .empty-cart{text-align:center;padding:60px 20px;color:var(--text-faint);}
+  .empty-cart .e-ic{font-size:42px;margin-bottom:14px;opacity:0.4;}
+
+  /* ===== CHECKOUT MODAL ===== */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(5,7,10,0.78);z-index:300;
+    display:flex;align-items:center;justify-content:center;padding:20px;
+    animation:fadeIn 0.18s ease;
+  }
+  .modal{
+    background:var(--bg-raised);border:1px solid var(--line);border-radius:18px;
+    max-width:440px;width:100%;padding:32px;text-align:center;
+    animation:popIn 0.25s cubic-bezier(0.16,1,0.3,1);
+  }
+  @keyframes popIn{from{opacity:0;transform:scale(0.92) translateY(10px);}to{opacity:1;transform:scale(1) translateY(0);}}
+  .modal .icon-ring{
+    width:64px;height:64px;border-radius:50%;background:rgba(226,35,26,0.12);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:30px;
+  }
+  .modal h3{font-family:'Space Grotesk',monospace;font-size:20px;margin:0 0 10px;}
+  .modal p{font-size:14px;color:var(--text-dim);line-height:1.6;margin:0 0 22px;}
+  .modal .total-pill{
+    background:var(--bg-card);border:1px solid var(--line);border-radius:10px;
+    padding:14px;margin-bottom:22px;font-family:'Space Grotesk',monospace;font-size:22px;font-weight:700;
+  }
+  .contact-opts{display:flex;flex-direction:column;gap:10px;}
+  .contact-btn{
+    display:flex;align-items:center;justify-content:center;gap:10px;height:52px;
+    border-radius:10px;font-weight:700;font-size:15px;transition:transform 0.1s, filter 0.15s;
+  }
+  .contact-btn:hover{filter:brightness(1.1);}
+  .contact-btn:active{transform:scale(0.98);}
+  .contact-btn.call{background:var(--red);color:white;}
+  .contact-btn.tg{background:#229ED9;color:white;}
+  .modal .close-link{display:block;margin-top:18px;font-size:13px;color:var(--text-faint);}
+  .modal .close-link:hover{color:var(--text-dim);}
+
+  /* ===== ADMIN LOGIN ===== */
+  .admin-login-wrap{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:
+      radial-gradient(ellipse 700px 500px at 50% 0%, rgba(226,35,26,0.12), transparent 60%),
+      var(--bg);
+    padding:20px;
+  }
+  .admin-login-card{
+    width:100%;max-width:380px;background:var(--bg-card);border:1px solid var(--line);
+    border-radius:18px;padding:36px 32px;
+  }
+  .admin-login-card .lock-ic{
+    width:54px;height:54px;border-radius:14px;background:rgba(226,35,26,0.12);
+    display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 18px;
+  }
+  .admin-login-card h2{font-family:'Space Grotesk',monospace;text-align:center;margin:0 0 6px;font-size:20px;}
+  .admin-login-card p.sub{text-align:center;color:var(--text-faint);font-size:13px;margin:0 0 26px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:12.5px;color:var(--text-dim);margin-bottom:7px;font-weight:600;}
+  .field input{
+    width:100%;height:46px;border-radius:9px;border:1px solid var(--line);
+    background:var(--bg-raised);color:var(--text);padding:0 14px;font-size:14px;
+  }
+  .field input:focus{border-color:var(--red);}
+  .login-submit{
+    width:100%;height:48px;background:var(--red);color:white;border-radius:9px;
+    font-weight:700;font-size:14px;margin-top:6px;transition:background 0.15s;
+  }
+  .login-submit:hover{background:#C71D15;}
+  .login-err{
+    background:rgba(226,35,26,0.1);border:1px solid rgba(226,35,26,0.3);color:#FF8A84;
+    font-size:12.5px;padding:10px 12px;border-radius:8px;margin-bottom:16px;
+  }
+  .back-home{display:block;text-align:center;margin-top:20px;font-size:13px;color:var(--text-faint);}
+  .back-home:hover{color:var(--text-dim);}
+
+  /* ===== ADMIN PANEL ===== */
+  .admin-shell{min-height:100vh;background:var(--bg);}
+  .admin-topbar{
+    background:#070A0D;border-bottom:1px solid var(--line);height:64px;
+    display:flex;align-items:center;justify-content:space-between;padding:0 28px;
+  }
+  .admin-topbar .brand{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',monospace;font-weight:700;font-size:16px;}
+  .admin-topbar .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--green);}
+  .logout-btn{
+    font-size:13px;color:var(--text-dim);border:1px solid var(--line);padding:8px 16px;
+    border-radius:8px;font-weight:600;
+  }
+  .logout-btn:hover{border-color:var(--red);color:var(--red);}
+  .admin-body{max-width:1100px;margin:0 auto;padding:36px 24px;}
+  .admin-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px;}
+  .admin-head h1{font-family:'Space Grotesk',monospace;font-size:26px;margin:0 0 6px;}
+  .admin-head p{color:var(--text-faint);font-size:13.5px;margin:0;}
+  .new-product-btn{
+    background:var(--red);color:white;padding:12px 22px;border-radius:10px;
+    font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;
+    transition:background 0.15s;
+  }
+  .new-product-btn:hover{background:#C71D15;}
+
+  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px;}
+  .stat-box{background:var(--bg-card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;}
+  .stat-box .v{font-family:'Space Grotesk',monospace;font-size:26px;font-weight:700;}
+  .stat-box .l{font-size:12.5px;color:var(--text-faint);margin-top:4px;}
+
+  .admin-table-wrap{background:var(--bg-card);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+  table.admin-table{width:100%;border-collapse:collapse;}
+  table.admin-table th{
+    text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:0.5px;
+    color:var(--text-faint);padding:14px 18px;border-bottom:1px solid var(--line);font-weight:700;
+  }
+  table.admin-table td{padding:14px 18px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle;}
+  table.admin-table tr:last-child td{border-bottom:none;}
+  .row-thumb{
+    width:44px;height:44px;border-radius:8px;background:var(--bg-raised);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:18px;
+  }
+  .row-thumb img{width:100%;height:100%;object-fit:cover;}
+  .row-name-cell{display:flex;align-items:center;gap:12px;}
+  .row-name-cell .nm{font-weight:600;}
+  .row-name-cell .br{font-size:11.5px;color:var(--text-faint);}
+  .tag{
+    font-size:11px;font-weight:800;padding:4px 9px;border-radius:6px;display:inline-block;
+  }
+  .tag.original{background:rgba(59,178,115,0.16);color:var(--green);}
+  .tag.kopiya{background:rgba(242,169,59,0.16);color:var(--gold);}
+  .row-actions{display:flex;gap:8px;}
+  .ic-btn{
+    width:32px;height:32px;border-radius:7px;background:var(--bg-raised);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text-dim);
+  }
+  .ic-btn:hover{border-color:var(--text-dim);color:var(--text);}
+  .ic-btn.danger:hover{border-color:var(--red);color:var(--red);}
+
+  /* ===== ADMIN FORM MODAL ===== */
+  .form-modal{
+    background:var(--bg-raised);border:1px solid var(--line);border-radius:18px;
+    max-width:560px;width:100%;max-height:88vh;overflow-y:auto;
+    animation:popIn 0.22s cubic-bezier(0.16,1,0.3,1);
+  }
+  .form-modal-head{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:22px 26px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg-raised);
+  }
+  .form-modal-head h3{margin:0;font-family:'Space Grotesk',monospace;font-size:18px;}
+  .form-modal-body{padding:26px;}
+  .form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .img-upload-zone{
+    border:1.5px dashed var(--line);border-radius:12px;padding:24px;text-align:center;
+    cursor:pointer;transition:border-color 0.15s;position:relative;overflow:hidden;
+    min-height:140px;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  }
+  .img-upload-zone:hover{border-color:var(--text-dim);}
+  .img-upload-zone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .img-upload-zone .up-ic{font-size:28px;margin-bottom:8px;opacity:0.6;}
+  .img-upload-zone .up-txt{font-size:13px;color:var(--text-faint);}
+  .img-upload-zone input[type=file]{display:none;}
+  .seg-control{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;}
+  .seg-control button{
+    flex:1;padding:11px 0;font-size:13.5px;font-weight:700;background:var(--bg-raised);
+    color:var(--text-dim);transition:all 0.15s;
+  }
+  .seg-control button.sel-original.active{background:rgba(59,178,115,0.18);color:var(--green);}
+  .seg-control button.sel-kopiya.active{background:rgba(242,169,59,0.18);color:var(--gold);}
+  .form-modal-foot{
+    display:flex;gap:10px;padding:18px 26px;border-top:1px solid var(--line);
+    position:sticky;bottom:0;background:var(--bg-raised);
+  }
+  .btn-secondary{
+    flex:1;height:46px;border-radius:9px;background:var(--bg-card);border:1px solid var(--line);
+    font-weight:700;font-size:13.5px;color:var(--text-dim);
+  }
+  .btn-secondary:hover{color:var(--text);}
+  .btn-primary{
+    flex:1.4;height:46px;border-radius:9px;background:var(--red);color:white;
+    font-weight:700;font-size:13.5px;transition:background 0.15s;
+  }
+  .btn-primary:hover{background:#C71D15;}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:var(--bg-card);border:1px solid var(--green);color:var(--text);
+    padding:14px 22px;border-radius:10px;font-size:13.5px;font-weight:600;
+    display:flex;align-items:center;gap:10px;z-index:400;
+    animation:toastIn 0.25s cubic-bezier(0.16,1,0.3,1);
+    box-shadow:0 8px 30px rgba(0,0,0,0.4);
+  }
+  @keyframes toastIn{from{opacity:0;transform:translate(-50%,16px);}to{opacity:1;transform:translate(-50%,0);}}
+
+  @media (max-width: 980px){
+    .cat-grid{grid-template-columns:repeat(2,1fr);}
+    .product-grid{grid-template-columns:repeat(2,1fr);}
+    .trust-grid{grid-template-columns:repeat(2,1fr);}
+    .foot-grid{grid-template-columns:repeat(2,1fr);}
+    .header-row{height:auto;flex-wrap:wrap;padding:14px 0;gap:14px;}
+    .searchbar{order:3;width:100%;}
+    nav.subnav .container{overflow-x:auto;}
+    .form-grid-2{grid-template-columns:1fr;}
+  }
+  @media (max-width: 600px){
+    .cat-grid{grid-template-columns:repeat(2,1fr);}
+    .product-grid{grid-template-columns:repeat(2,1fr);}
+    .trust-grid{grid-template-columns:1fr;}
+    .trust-item{border-right:none;border-bottom:1px solid var(--line);}
+    .foot-grid{grid-template-columns:1fr;}
+    .header-actions .label-stack{display:none;}
+    .drawer{width:100%;}
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+/* ---------- DEMO BOSHLANG'ICH MA'LUMOTLAR ---------- */
+const CATEGORIES = [
+  { id:'dvigatel', name:'Dvigatel qismlari', icon:'⚙️' },
+  { id:'hodovoy', name:'Hodovoy qismlari', icon:'🔧' },
+  { id:'filtr', name:'Filtrlar', icon:'🛢️' },
+  { id:'tormoz', name:'Tormoz tizimi', icon:'🛞' },
+  { id:'yoritish', name:'Yoritish tizimi', icon:'💡' },
+  { id:'kuzov', name:'Kuzov qismlari', icon:'🚗' },
+  { id:'sensor', name:'Sensorlar', icon:'📡' },
+  { id:'moy', name:'Moy va suyuqliklar', icon:'🧴' },
+];
+
+const INITIAL_PRODUCTS = [
+  { id:1, name:'Old tormoz disklari ko\'magi', brand:'Hyundai', category:'tormoz', type:'original', price:485000, image:null },
+  { id:2, name:'Yog\' filtri 2.0 CRDi', brand:'Kia', category:'filtr', type:'original', price:92000, image:null },
+  { id:3, name:'Old optika LED chap', brand:'Hyundai', category:'yoritish', type:'kopiya', price:1250000, image:null },
+  { id:4, name:'Salon filtri ugol qatlamli', brand:'Kia', category:'filtr', type:'kopiya', price:65000, image:null },
+  { id:5, name:'Suspension amortizator old', brand:'Hyundai', category:'hodovoy', type:'original', price:980000, image:null },
+  { id:6, name:'ABS sensori old o\'ng', brand:'Kia', category:'sensor', type:'original', price:215000, image:null },
+  { id:7, name:'Old bamper (qora, primer)', brand:'Hyundai', category:'kuzov', type:'kopiya', price:1480000, image:null },
+  { id:8, name:'Motor moyi 5W-30 4L', brand:'Hyundai/Kia', category:'moy', type:'original', price:340000, image:null },
+];
+
+function uzs(n){
+  return n.toLocaleString('ru-RU').replace(/,/g,' ');
+}
+function uid(){ return Date.now() + Math.floor(Math.random()*1000); }
+
+/* ============================================================
+   ASOSIY SAYT (HOME)
+   ============================================================ */
+function Header({ cartCount, onOpenCart, route, setRoute, searchQuery, setSearchQuery, onSearchSubmit }){
+  const [q,setQ] = useState(searchQuery || '');
+
+  useEffect(()=>{ setQ(searchQuery || ''); }, [searchQuery]);
+
+  function submit(e){
+    e.preventDefault();
+    setSearchQuery(q.trim());
+    onSearchSubmit();
+  }
+
+  return (
+    <React.Fragment>
+      <div className="topbar">
+        <div className="container">
+          <div className="topbar-left">
+            <span>📍 Toshkent, O'zbekiston</span>
+            <span>🕒 Dushanba – Shanba: 09:00 – 19:00</span>
+          </div>
+          <div className="topbar-right">
+            <a href="#">✈️ Telegram</a>
+            <a href="#">💬 WhatsApp</a>
+            <a href="#">UZ ▾</a>
+          </div>
+        </div>
+      </div>
+      <header className="main">
+        <div className="container header-row">
+          <div className="logo" onClick={()=>{setRoute('home'); setSearchQuery('');}} style={{cursor:'pointer'}}>
+            <div className="word">GREMU</div>
+            <div className="sub">AVTOZAPCHASTI HYUNDAI · KIA</div>
+          </div>
+          <form className="searchbar" onSubmit={submit}>
+            <input placeholder="Qidiruv: masalan, filtr, tormoz, Hyundai, Kia..." value={q} onChange={e=>setQ(e.target.value)} />
+            <button type="submit">🔍 Qidirish</button>
+          </form>
+          <div className="header-actions">
+            <div className="item">
+              <span className="icon">👤</span>
+              <div className="label-stack">
+                <span className="top">Kirish</span>
+                <span className="bottom">Ro'yxatdan o'tish</span>
+              </div>
+            </div>
+            <button className="item cart-btn" onClick={onOpenCart}>
+              <span className="icon">🛒</span>
+              {cartCount>0 && <span className="cart-count">{cartCount}</span>}
+              <div className="label-stack">
+                <span className="top">Savatcha</span>
+                <span className="bottom">{cartCount>0 ? cartCount+' mahsulot' : '0 so\'m'}</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </header>
+      <nav className="subnav">
+        <div className="container">
+          <button className={"navlink"+(route==='home'?' active':'')} onClick={()=>setRoute('home')}>🏠 Bosh sahifa</button>
+          <a href="#katalog" onClick={()=>setRoute('home')}>Katalog ▾</a>
+          <a href="#">VIN-kod bo'yicha qidiruv</a>
+          <a href="#">Yetkazib berish</a>
+          <a href="#">To'lov usullari</a>
+          <a href="#">Blog</a>
+          <a href="#">Aloqa</a>
+          <button className="navlink admin-pill" onClick={()=>setRoute(route==='admin-login'||route==='admin-panel' ? 'home' : 'admin-login')}>
+            🔐 {route==='admin-panel' ? 'Admin panel' : 'Admin'}
+          </button>
+        </div>
+      </nav>
+    </React.Fragment>
+  );
+}
+
+function Hero(){
+  return (
+    <section className="hero">
+      <div className="hero-bg"></div>
+      <div className="hero-grid-lines"></div>
+      <div className="container hero-inner">
+        <div className="hero-eyebrow">100% ASL VA SIFATLI EHTIYOT QISMLAR</div>
+        <h1>Hyundai va Kia<br/><span className="accent">avtozapchastlari</span></h1>
+        <p className="lead">Asl (OEM) va sifatli ehtiyot qismlar — optom va chakana narxlarda, Toshkent va barcha viloyatlarga tez yetkazib berish bilan.</p>
+        <div className="hero-stats">
+          <div className="hero-stat"><span className="n num">61 700+</span><span className="l">mahsulot katalogda</span></div>
+          <div className="hero-stat"><span className="n num">1–3</span><span className="l">kun yetkazish (viloyat)</span></div>
+          <div className="hero-stat"><span className="n num">24/7</span><span className="l">mijozlarni qo'llab-quvvatlash</span></div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CategoryGrid({ activeCategory, setActiveCategory, products }){
+  return (
+    <section className="section" id="katalog">
+      <div className="container">
+        <div className="section-head">
+          <h2>Katalog bo'limlari</h2>
+          <a className="see-all" href="#" onClick={(e)=>{e.preventDefault(); setActiveCategory('all');}}>Barchasini ko'rish →</a>
+        </div>
+        <div className="cat-grid">
+          {CATEGORIES.map(c=>{
+            const count = products.filter(p=>p.category===c.id).length;
+            return (
+              <div className={"cat-card"} key={c.id} onClick={()=>setActiveCategory(c.id)}
+                   style={activeCategory===c.id?{borderColor:'var(--red)'}:{}}>
+                <div className="ic">{c.icon}</div>
+                <div className="name">{c.name}</div>
+                <div className="count num">{count} ta mahsulot</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ProductCard({ p, onAdd, justAdded }){
+  return (
+    <div className="pcard">
+      <div className="imgwrap">
+        <span className={"badge "+(p.type==='original'?'original':'kopiya')}>
+          {p.type==='original' ? '✓ ORIGINAL' : 'KOPIYA'}
+        </span>
+        {p.image ? <img src={p.image} alt={p.name} /> : <span className="ph">🔩</span>}
+      </div>
+      <div className="body">
+        <span className="brand">{p.brand}</span>
+        <span className="title">{p.name}</span>
+        <div className="bottom-row">
+          <span className="price num">{uzs(p.price)}<span className="cur">so'm</span></span>
+          <button className={"addbtn"+(justAdded?' added':'')} onClick={()=>onAdd(p)} aria-label="Savatchaga qo'shish">
+            {justAdded ? '✓' : '+'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SearchResults({ query, results, onAdd, addedFlash, onClear }){
+  return (
+    <section className="section">
+      <div className="container">
+        <div className="section-head">
+          <h2>"{query}" bo'yicha qidiruv natijalari</h2>
+          <a className="see-all" href="#" onClick={(e)=>{e.preventDefault(); onClear();}}>✕ Qidiruvni tozalash</a>
+        </div>
+        {results.length===0 ? (
+          <div className="empty-state">
+            <div className="e-icon">🔍</div>
+            <div className="e-title">Hech narsa topilmadi</div>
+            <div>"{query}" bo'yicha mahsulot yo'q. Boshqa so'z bilan qidirib ko'ring.</div>
+          </div>
+        ) : (
+          <div className="product-grid">
+            {results.map(p=>(
+              <ProductCard key={p.id} p={p} onAdd={onAdd} justAdded={addedFlash===p.id} />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function ProductGrid({ products, activeCategory, setActiveCategory, onAdd, addedFlash }){
+  const filtered = activeCategory==='all' ? products : products.filter(p=>p.category===activeCategory);
+  return (
+    <section className="section">
+      <div className="container">
+        <div className="section-head">
+          <h2>Mahsulotlar</h2>
+        </div>
+        <div className="filter-row">
+          <button className={"chip"+(activeCategory==='all'?' active':'')} onClick={()=>setActiveCategory('all')}>Barchasi</button>
+          {CATEGORIES.map(c=>(
+            <button key={c.id} className={"chip"+(activeCategory===c.id?' active':'')} onClick={()=>setActiveCategory(c.id)}>{c.icon} {c.name}</button>
+          ))}
+        </div>
+        {filtered.length===0 ? (
+          <div className="empty-state">
+            <div className="e-icon">📦</div>
+            <div className="e-title">Bu bo'limda hali mahsulot yo'q</div>
+            <div>Admin panel orqali mahsulot qo'shilgach, bu yerda ko'rinadi.</div>
+          </div>
+        ) : (
+          <div className="product-grid">
+            {filtered.map(p=>(
+              <ProductCard key={p.id} p={p} onAdd={onAdd} justAdded={addedFlash===p.id} />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function TrustStrip(){
+  const items = [
+    {ic:'🛡️', t:'Sifat kafolati', d:'Biz faqat sifatli va ishonchli mahsulotlarni taklif qilamiz'},
+    {ic:'🚚', t:'Tez yetkazib berish', d:'Toshkent ichida 1 kun ichida, viloyatlarga 1-3 kunda'},
+    {ic:'💳', t:'Xavfsiz to\'lov', d:'Uzcard, Humo, Visa, Mastercard orqali to\'lov qabul qilamiz'},
+    {ic:'☎️', t:'24/7 qo\'llab-quvvatlash', d:'Savollaringizga tezkor javob berishga tayyormiz'},
+  ];
+  return (
+    <div className="trust-strip">
+      <div className="container">
+        <div className="trust-grid">
+          {items.map((it,i)=>(
+            <div className="trust-item" key={i}>
+              <span className="ic">{it.ic}</span>
+              <div><div className="t">{it.t}</div><div className="d">{it.d}</div></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Footer(){
+  return (
+    <footer>
+      <div className="container">
+        <div className="foot-grid">
+          <div className="foot-col">
+            <div className="word" style={{fontFamily:"'Space Grotesk',monospace",fontWeight:700,fontSize:'22px',marginBottom:'12px'}}>GREMU</div>
+            <p>Hyundai va Kia avtomobillari uchun ehtiyot qismlar optom va chakana sotishda ishonchli hamkoringiz.</p>
+          </div>
+          <div className="foot-col">
+            <h4>Bog'lanish</h4>
+            <p>☎️ +998 99 123 45 67<br/>☎️ +998 71 123 45 67<br/>✈️ @gremu_parts<br/>✉️ info@gremu.uz</p>
+          </div>
+          <div className="foot-col">
+            <h4>Foydali havolalar</h4>
+            <a href="#">Katalog</a>
+            <a href="#">VIN-kod bo'yicha qidiruv</a>
+            <a href="#">Yetkazib berish</a>
+            <a href="#">To'lov usullari</a>
+          </div>
+          <div className="foot-col">
+            <h4>Yangiliklardan xabardor bo'ling</h4>
+            <p>Aksiyalar va chegirmalar haqida birinchilardan bo'lib xabardor bo'ling!</p>
+          </div>
+        </div>
+        <div className="foot-bottom">
+          <span>© 2024 GREMU. Barcha huquqlar himoyalangan.</span>
+          <span>Foydalanish shartlari · Maxfiylik siyosati</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* ---------- SAVATCHA DRAWER ---------- */
+function CartDrawer({ cart, onClose, onQtyChange, onRemove, onCheckout }){
+  const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="drawer" onClick={e=>e.stopPropagation()}>
+        <div className="drawer-head">
+          <h3>Savatcha</h3>
+          <button className="close-x" onClick={onClose}>✕</button>
+        </div>
+        <div className="drawer-body">
+          {cart.length===0 ? (
+            <div className="empty-cart">
+              <div className="e-ic">🛒</div>
+              <div style={{fontWeight:700,marginBottom:'6px',color:'var(--text-dim)'}}>Savatcha bo'sh</div>
+              <div style={{fontSize:'13px'}}>Mahsulot qo'shish uchun katalogga o'ting</div>
+            </div>
+          ) : cart.map(item=>(
+            <div className="cart-item" key={item.id}>
+              <div className="thumb">{item.image ? <img src={item.image}/> : '🔩'}</div>
+              <div className="info">
+                <span className="nm">{item.name}</span>
+                <span className="px num">{uzs(item.price*item.qty)} so'm</span>
+                <div className="qty-row">
+                  <button className="qty-btn" onClick={()=>onQtyChange(item.id,-1)}>−</button>
+                  <span className="qty-val">{item.qty}</span>
+                  <button className="qty-btn" onClick={()=>onQtyChange(item.id,1)}>+</button>
+                  <button className="rm-btn" onClick={()=>onRemove(item.id)} style={{marginLeft:'auto'}}>O'chirish</button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        {cart.length>0 && (
+          <div className="drawer-foot">
+            <div className="total-row">
+              <span className="l">Jami summa:</span>
+              <span className="v num">{uzs(total)} so'm</span>
+            </div>
+            <button className="checkout-btn" onClick={onCheckout}>Sotib olish</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- CHECKOUT MODAL ---------- */
+function CheckoutModal({ total, onClose }){
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <div className="icon-ring">🛍️</div>
+        <h3>Buyurtmani rasmiylashtirish</h3>
+        <p>Buyurtmangizni tasdiqlash uchun operatorlarimiz bilan bog'laning. Sizga mahsulot mavjudligi va yetkazib berish muddati haqida ma'lumot beramiz.</p>
+        <div className="total-pill num">{uzs(total)} so'm</div>
+        <div className="contact-opts">
+          <a className="contact-btn call" href="tel:+998991234567">📞 Telefon orqali qo'ng'iroq qiling</a>
+          <a className="contact-btn tg" href="https://t.me/gremu_parts" target="_blank" rel="noopener noreferrer">✈️ Telegram orqali yozing</a>
+        </div>
+        <a className="close-link" href="#" onClick={(e)=>{e.preventDefault(); onClose();}}>Bekor qilish</a>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   ADMIN — LOGIN
+   ============================================================ */
+function AdminLogin({ onLogin, setRoute, credentials }){
+  const [u,setU] = useState('');
+  const [p,setP] = useState('');
+  const [err,setErr] = useState('');
+
+  function submit(e){
+    e.preventDefault();
+    if(u===credentials.username && p===credentials.password){
+      setErr('');
+      onLogin();
+    }else{
+      setErr('Login yoki parol noto\'g\'ri. Qaytadan urinib ko\'ring.');
+    }
+  }
+
+  return (
+    <div className="admin-login-wrap">
+      <div className="admin-login-card">
+        <div className="lock-ic">🔐</div>
+        <h2>Admin panelga kirish</h2>
+        <p className="sub">Mahsulotlarni boshqarish uchun tizimga kiring</p>
+        {err && <div className="login-err">{err}</div>}
+        <form onSubmit={submit}>
+          <div className="field">
+            <label>Login</label>
+            <input value={u} onChange={e=>setU(e.target.value)} autoFocus placeholder="admin" />
+          </div>
+          <div className="field">
+            <label>Parol</label>
+            <input type="password" value={p} onChange={e=>setP(e.target.value)} placeholder="••••••••" />
+          </div>
+          <button type="submit" className="login-submit">Kirish</button>
+        </form>
+        <a className="back-home" href="#" onClick={(e)=>{e.preventDefault(); setRoute('home');}}>← Bosh sahifaga qaytish</a>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   ADMIN — MAHSULOT FORM MODAL
+   ============================================================ */
+function ProductFormModal({ initial, onSave, onClose }){
+  const [name,setName] = useState(initial ? initial.name : '');
+  const [brand,setBrand] = useState(initial ? initial.brand : '');
+  const [category,setCategory] = useState(initial ? initial.category : CATEGORIES[0].id);
+  const [type,setType] = useState(initial ? initial.type : 'original');
+  const [price,setPrice] = useState(initial ? String(initial.price) : '');
+  const [image,setImage] = useState(initial ? initial.image : null);
+  const fileRef = useRef(null);
+
+  function handleFile(e){
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=> setImage(reader.result);
+    reader.readAsDataURL(file);
+  }
+
+  function submit(e){
+    e.preventDefault();
+    if(!name.trim() || !price){ return; }
+    onSave({
+      id: initial ? initial.id : uid(),
+      name: name.trim(),
+      brand: brand.trim() || 'Hyundai/Kia',
+      category,
+      type,
+      price: Number(price),
+      image,
+    });
+  }
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="form-modal" onClick={e=>e.stopPropagation()}>
+        <div className="form-modal-head">
+          <h3>{initial ? 'Mahsulotni tahrirlash' : 'Yangi mahsulot qo\'shish'}</h3>
+          <button className="close-x" onClick={onClose}>✕</button>
+        </div>
+        <form onSubmit={submit}>
+          <div className="form-modal-body">
+            <div className="field">
+              <label>Mahsulot rasmi</label>
+              <label className="img-upload-zone" htmlFor="img-input">
+                {image && <img src={image} alt="preview" />}
+                {!image && (
+                  <React.Fragment>
+                    <div className="up-ic">📷</div>
+                    <div className="up-txt">Rasm yuklash uchun bosing</div>
+                  </React.Fragment>
+                )}
+              </label>
+              <input id="img-input" ref={fileRef} type="file" accept="image/*" onChange={handleFile} />
+            </div>
+
+            <div className="field">
+              <label>Mahsulot nomi</label>
+              <input value={name} onChange={e=>setName(e.target.value)} placeholder="Masalan: Old tormoz disklari" />
+            </div>
+
+            <div className="form-grid-2">
+              <div className="field">
+                <label>Firma / Brend</label>
+                <input value={brand} onChange={e=>setBrand(e.target.value)} placeholder="Hyundai, Kia..." />
+              </div>
+              <div className="field">
+                <label>Bo'lim</label>
+                <select value={category} onChange={e=>setCategory(e.target.value)}
+                  style={{width:'100%',height:'46px',borderRadius:'9px',border:'1px solid var(--line)',background:'var(--bg-raised)',color:'var(--text)',padding:'0 14px',fontSize:'14px'}}>
+                  {CATEGORIES.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </div>
+            </div>
+
+            <div className="field">
+              <label>Original yoki kopiya</label>
+              <div className="seg-control">
+                <button type="button" className={"sel-original"+(type==='original'?' active':'')} onClick={()=>setType('original')}>✓ Original</button>
+                <button type="button" className={"sel-kopiya"+(type==='kopiya'?' active':'')} onClick={()=>setType('kopiya')}>Kopiya</button>
+              </div>
+            </div>
+
+            <div className="field">
+              <label>Narxi (so'm)</label>
+              <input type="number" min="0" value={price} onChange={e=>setPrice(e.target.value)} placeholder="Masalan: 250000" />
+            </div>
+          </div>
+          <div className="form-modal-foot">
+            <button type="button" className="btn-secondary" onClick={onClose}>Bekor qilish</button>
+            <button type="submit" className="btn-primary">{initial ? 'Saqlash' : 'Mahsulot qo\'shish'}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   ADMIN — PANEL
+   ============================================================ */
+function AdminPanel({ products, setProducts, onLogout, showToast, credentials, onUpdateCredentials }){
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [credsOpen, setCredsOpen] = useState(false);
+
+  function handleSave(p){
+    setProducts(prev=>{
+      const exists = prev.some(x=>x.id===p.id);
+      return exists ? prev.map(x=>x.id===p.id?p:x) : [p, ...prev];
+    });
+    setFormOpen(false);
+    setEditing(null);
+    showToast(editing ? 'Mahsulot yangilandi ✓' : 'Yangi mahsulot qo\'shildi ✓');
+  }
+
+  function handleDelete(id){
+    if(window.confirm('Bu mahsulotni o\'chirishni tasdiqlaysizmi?')){
+      setProducts(prev=>prev.filter(x=>x.id!==id));
+      showToast('Mahsulot o\'chirildi');
+    }
+  }
+
+  const originalCount = products.filter(p=>p.type==='original').length;
+  const kopiyaCount = products.filter(p=>p.type==='kopiya').length;
+
+  return (
+    <div className="admin-shell">
+      <div className="admin-topbar">
+        <div className="brand"><span className="dot"></span> GREMU · Admin</div>
+        <div style={{display:'flex',gap:'10px'}}>
+          <button className="logout-btn" onClick={()=>setCredsOpen(true)}>🔑 Login/parolni o'zgartirish</button>
+          <button className="logout-btn" onClick={onLogout}>Chiqish</button>
+        </div>
+      </div>
+      <div className="admin-body">
+        <div className="admin-head">
+          <div>
+            <h1>Mahsulotlar boshqaruvi</h1>
+            <p>Yangi ehtiyot qismlarni qo'shing, narxini va turini belgilang</p>
+          </div>
+          <button className="new-product-btn" onClick={()=>{setEditing(null); setFormOpen(true);}}>+ Yangi mahsulot</button>
+        </div>
+
+        <div className="stat-row">
+          <div className="stat-box"><div className="v num">{products.length}</div><div className="l">Jami mahsulotlar</div></div>
+          <div className="stat-box"><div className="v num" style={{color:'var(--green)'}}>{originalCount}</div><div className="l">Original mahsulotlar</div></div>
+          <div className="stat-box"><div className="v num" style={{color:'var(--gold)'}}>{kopiyaCount}</div><div className="l">Kopiya mahsulotlar</div></div>
+        </div>
+
+        <div className="admin-table-wrap">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Mahsulot</th>
+                <th>Bo'lim</th>
+                <th>Turi</th>
+                <th>Narxi</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {products.map(p=>{
+                const cat = CATEGORIES.find(c=>c.id===p.category);
+                return (
+                  <tr key={p.id}>
+                    <td>
+                      <div className="row-name-cell">
+                        <div className="row-thumb">{p.image ? <img src={p.image}/> : '🔩'}</div>
+                        <div>
+                          <div className="nm">{p.name}</div>
+                          <div className="br">{p.brand}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>{cat ? cat.icon+' '+cat.name : '—'}</td>
+                    <td><span className={"tag "+(p.type==='original'?'original':'kopiya')}>{p.type==='original'?'ORIGINAL':'KOPIYA'}</span></td>
+                    <td className="num" style={{fontWeight:700}}>{uzs(p.price)} so'm</td>
+                    <td>
+                      <div className="row-actions">
+                        <button className="ic-btn" onClick={()=>{setEditing(p); setFormOpen(true);}} title="Tahrirlash">✏️</button>
+                        <button className="ic-btn danger" onClick={()=>handleDelete(p.id)} title="O'chirish">🗑️</button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+              {products.length===0 && (
+                <tr><td colSpan="5" style={{textAlign:'center',padding:'40px',color:'var(--text-faint)'}}>Hali mahsulot qo'shilmagan</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {formOpen && (
+        <ProductFormModal
+          initial={editing}
+          onSave={handleSave}
+          onClose={()=>{setFormOpen(false); setEditing(null);}}
+        />
+      )}
+
+      {credsOpen && (
+        <CredentialsModal
+          credentials={credentials}
+          onSave={(c)=>{ onUpdateCredentials(c); setCredsOpen(false); showToast('Login va parol yangilandi ✓'); }}
+          onClose={()=>setCredsOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+function CredentialsModal({ credentials, onSave, onClose }){
+  const [u,setU] = useState(credentials.username);
+  const [p,setP] = useState(credentials.password);
+  const [err,setErr] = useState('');
+
+  function submit(e){
+    e.preventDefault();
+    if(!u.trim() || !p.trim()){ setErr('Login va parol bo\'sh bo\'lmasligi kerak'); return; }
+    if(p.length<4){ setErr('Parol kamida 4 belgidan iborat bo\'lishi kerak'); return; }
+    onSave({ username:u.trim(), password:p });
+  }
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="form-modal" onClick={e=>e.stopPropagation()} style={{maxWidth:'400px'}}>
+        <div className="form-modal-head">
+          <h3>Login va parolni o'zgartirish</h3>
+          <button className="close-x" onClick={onClose}>✕</button>
+        </div>
+        <form onSubmit={submit}>
+          <div className="form-modal-body">
+            {err && <div className="login-err">{err}</div>}
+            <div className="field">
+              <label>Yangi login</label>
+              <input value={u} onChange={e=>setU(e.target.value)} />
+            </div>
+            <div className="field">
+              <label>Yangi parol</label>
+              <input value={p} onChange={e=>setP(e.target.value)} />
+            </div>
+          </div>
+          <div className="form-modal-foot">
+            <button type="button" className="btn-secondary" onClick={onClose}>Bekor qilish</button>
+            <button type="submit" className="btn-primary">Saqlash</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   ROOT APP
+   ============================================================ */
+function App(){
+  const [route, setRoute] = useState('home'); // home | admin-login | admin-panel
+  const [products, setProducts] = useState(INITIAL_PRODUCTS);
+  const [loaded, setLoaded] = useState(false);
+  const [cart, setCart] = useState([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [addedFlash, setAddedFlash] = useState(null);
+  const [toast, setToast] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [credentials, setCredentials] = useState({ username:'admin', password:'admin123' });
+
+  // Doimiy saqlashdan mahsulotlarni va login ma'lumotlarini yuklash
+  useEffect(()=>{
+    (async ()=>{
+      try{
+        const saved = await window.storage.get('gremu-products', true);
+        if(saved && saved.value){
+          const parsed = JSON.parse(saved.value);
+          if(Array.isArray(parsed) && parsed.length>0){
+            setProducts(parsed);
+          }
+        }
+      }catch(e){ /* hali saqlanmagan, demo mahsulotlar bilan davom etamiz */ }
+      try{
+        const savedCreds = await window.storage.get('gremu-admin-creds', true);
+        if(savedCreds && savedCreds.value){
+          setCredentials(JSON.parse(savedCreds.value));
+        }
+      }catch(e){ /* hali o'zgartirilmagan, default bilan davom etamiz */ }
+      setLoaded(true);
+    })();
+  }, []);
+
+  // Mahsulotlar o'zgarganda doimiy saqlashga yozish (boshlang'ich yuklanishdan keyin)
+  useEffect(()=>{
+    if(!loaded) return;
+    (async ()=>{
+      try{
+        await window.storage.set('gremu-products', JSON.stringify(products), true);
+      }catch(e){ console.error('Saqlashda xatolik:', e); }
+    })();
+  }, [products, loaded]);
+
+  function showToast(msg){
+    setToast(msg);
+    setTimeout(()=>setToast(null), 2200);
+  }
+
+  function addToCart(p){
+    setCart(prev=>{
+      const found = prev.find(i=>i.id===p.id);
+      if(found){
+        return prev.map(i=>i.id===p.id ? {...i, qty:i.qty+1} : i);
+      }
+      return [...prev, {...p, qty:1}];
+    });
+    setAddedFlash(p.id);
+    setTimeout(()=>setAddedFlash(null), 900);
+  }
+
+  function changeQty(id, delta){
+    setCart(prev=>prev.map(i=>{
+      if(i.id!==id) return i;
+      const newQty = i.qty + delta;
+      return newQty<1 ? i : {...i, qty:newQty};
+    }));
+  }
+
+  function removeItem(id){
+    setCart(prev=>prev.filter(i=>i.id!==id));
+  }
+
+  async function updateCredentials(newCreds){
+    setCredentials(newCreds);
+    try{
+      await window.storage.set('gremu-admin-creds', JSON.stringify(newCreds), true);
+    }catch(e){ console.error('Login ma\'lumotlarini saqlashda xatolik:', e); }
+  }
+
+  const cartCount = cart.reduce((s,i)=>s+i.qty,0);
+  const cartTotal = cart.reduce((s,i)=>s+i.price*i.qty,0);
+
+  const searchResults = useMemo(()=>{
+    if(!searchQuery) return null;
+    const term = searchQuery.toLowerCase();
+    return products.filter(p=>
+      p.name.toLowerCase().includes(term) ||
+      p.brand.toLowerCase().includes(term) ||
+      (CATEGORIES.find(c=>c.id===p.category)?.name.toLowerCase().includes(term))
+    );
+  }, [searchQuery, products]);
+
+  if(route==='admin-login'){
+    return <AdminLogin credentials={credentials} setRoute={setRoute} onLogin={()=>setRoute('admin-panel')} />;
+  }
+
+  if(route==='admin-panel'){
+    return (
+      <React.Fragment>
+        <AdminPanel products={products} setProducts={setProducts} onLogout={()=>setRoute('home')} showToast={showToast} credentials={credentials} onUpdateCredentials={updateCredentials} />
+        {toast && <div className="toast">✓ {toast}</div>}
+      </React.Fragment>
+    );
+  }
+
+  return (
+    <React.Fragment>
+      <Header
+        cartCount={cartCount}
+        onOpenCart={()=>setCartOpen(true)}
+        route={route}
+        setRoute={setRoute}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        onSearchSubmit={()=>{}}
+      />
+      {searchQuery ? (
+        <SearchResults
+          query={searchQuery}
+          results={searchResults || []}
+          onAdd={addToCart}
+          addedFlash={addedFlash}
+          onClear={()=>setSearchQuery('')}
+        />
+      ) : (
+        <React.Fragment>
+          <Hero />
+          <CategoryGrid activeCategory={activeCategory} setActiveCategory={setActiveCategory} products={products} />
+          <ProductGrid products={products} activeCategory={activeCategory} setActiveCategory={setActiveCategory} onAdd={addToCart} addedFlash={addedFlash} />
+        </React.Fragment>
+      )}
+      <TrustStrip />
+      <Footer />
+
+      {cartOpen && (
+        <CartDrawer
+          cart={cart}
+          onClose={()=>setCartOpen(false)}
+          onQtyChange={changeQty}
+          onRemove={removeItem}
+          onCheckout={()=>{ setCartOpen(false); setCheckoutOpen(true); }}
+        />
+      )}
+      {checkoutOpen && (
+        <CheckoutModal total={cartTotal} onClose={()=>setCheckoutOpen(false)} />
+      )}
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
